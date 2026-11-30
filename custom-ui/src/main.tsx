@@ -5,31 +5,23 @@ import { DiagramConfig } from './config.tsx';
 import { view } from '@forge/bridge';
 import { useThemeObserver } from '@atlaskit/tokens';
 import mermaid from 'mermaid';
-import elkLayouts from '@mermaid-js/layout-elk';
+import {
+  baseMermaidConfig,
+  ColorMode,
+  getThemedMermaidConfig,
+} from './mermaid-config.ts';
 import '@atlaskit/css-reset';
 
-// Enable Atlaskit theme and register mermaid layout loaders once at startup.
+// Enable Atlaskit theme once at startup.
 // mermaid.initialize() with base config runs here so detectType() in
 // code-blocks/index.ts works before any React component mounts.
 void view.theme.enable();
-mermaid.registerLayoutLoaders(elkLayouts);
-mermaid.initialize({
-  startOnLoad: false,
-  securityLevel: 'antiscript',
-});
+mermaid.initialize(baseMermaidConfig);
 
 type AppMode = 'viewer' | 'config' | 'loading';
-type ColorMode = 'light' | 'dark';
 
 function initMermaidTheme(colorMode: ColorMode) {
-  const theme = colorMode === 'dark' ? 'dark' : 'default';
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: 'antiscript',
-    theme,
-    darkMode: colorMode === 'dark',
-    themeVariables: { darkMode: colorMode === 'dark' },
-  });
+  mermaid.initialize(getThemedMermaidConfig(colorMode));
 }
 
 function Root() {
